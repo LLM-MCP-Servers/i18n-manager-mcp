@@ -1,0 +1,23 @@
+{
+  "HOME": {
+    "TITLE": "Home",
+    "NAV": {
+      "LIST": [
+        {
+          "TITLE": "About Us",
+          "DESC": "Learn about our story"
+        },
+        {
+          "TITLE": "Services",
+          "DESC": "Services we provide"
+        }
+      ]
+    }
+  },
+  "ABOUT": {
+    "BANNER": {
+      "TITLE": "About Us",
+      "DESCRIPTION": "We are a professional software development company"
+    }
+  }
+}

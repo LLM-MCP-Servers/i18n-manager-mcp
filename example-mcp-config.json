@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "i18n-manager": {
+      "command": "node",
+      "args": ["path_to_i18n_manager_mcp/dist/server.js"],
+      "env": {
+        "I18N_LOCALES_PATH": "path_to_locales"
+      }
+    }
+  }
+}

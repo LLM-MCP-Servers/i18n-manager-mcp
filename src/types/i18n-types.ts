@@ -83,6 +83,41 @@ export interface BatchToolArgs {
   locale?: LocaleInput; // 可選的全域語系設定
 }
 
+// 搜尋相關類型
+export interface SearchOptions {
+  threshold?: number; // 0-1，0 = 完全符合，1 = 任意匹配，預設 0.3
+  limit?: number; // 結果數量限制，預設 10
+  includeScore?: boolean; // 包含匹配分數，預設 true
+  includeMatches?: boolean; // 包含匹配細節，預設 false
+  minMatchCharLength?: number; // 最小匹配字元長度
+  distance?: number; // 搜尋距離
+  ignoreLocation?: boolean; // 是否忽略位置
+  findAllMatches?: boolean; // 是否找出所有匹配
+  [key: string]: any; // 允許其他 fuse.js 選項
+}
+
+export interface SearchResultItem {
+  path: I18nPath;
+  value: I18nValue;
+  score?: number; // 匹配分數（0-1，越小越好）
+  matches?: any[]; // 匹配細節
+}
+
+export interface SearchResponse {
+  success: boolean;
+  results: SearchResultItem[];
+  total: number; // 總匹配數
+  locale: Locale;
+  query: string | string[];
+  error?: string;
+}
+
+export interface SearchToolArgs {
+  query: string | string[]; // 單個或多個查詢字串
+  locale: Locale; // 目標語系
+  options?: SearchOptions;
+}
+
 // 配置相關類型
 export interface I18nManagerConfig {
   localesPath: string;

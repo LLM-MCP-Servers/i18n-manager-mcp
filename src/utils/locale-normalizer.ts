@@ -11,22 +11,22 @@ export function normalizeLocales(locale: string | string[]): string | string[] {
   // 如果是字串，檢查是否為 JSON 字串化的陣列
   if (typeof locale === 'string') {
     const trimmed = locale.trim();
-    
+
     // 檢查是否為 JSON 陣列格式
     if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
       try {
         const parsed = JSON.parse(trimmed);
         if (Array.isArray(parsed)) {
           // 確保陣列中的所有元素都是字串
-          if (parsed.every(item => typeof item === 'string')) {
+          if (parsed.every((item) => typeof item === 'string')) {
             return parsed;
           }
         }
-      } catch (error) {
+      } catch {
         // JSON 解析失敗，當作普通字串處理
       }
     }
-    
+
     // 普通字串，直接返回
     return locale;
   }

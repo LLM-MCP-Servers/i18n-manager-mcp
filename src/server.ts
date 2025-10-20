@@ -12,6 +12,7 @@ import {
   i18nDeleteTool,
   i18nListPathsTool,
   i18nBatchTool,
+  i18nSearchTool,
 } from './tools/index.js';
 
 /**
@@ -35,6 +36,7 @@ const tools = [
   i18nDeleteTool,
   i18nListPathsTool,
   i18nBatchTool,
+  i18nSearchTool,
 ] satisfies I18nMCPTool<any>[];
 
 // 建立 MCP 服務器

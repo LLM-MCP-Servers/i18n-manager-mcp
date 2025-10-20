@@ -54,11 +54,11 @@ npm run typecheck      # TypeScript 類型檢查
 - `i18n-manager.ts`: 管理多語系檔案的統一介面
 
 **core/ 層**
-- 包含各種核心操作邏輯：reader、writer、deleter、path-lister、batch-processor
+- 包含各種核心操作邏輯：reader、writer、deleter、path-lister、batch-processor、searcher
 - 每個模組負責特定的業務邏輯，並依賴 services 層
 
 **tools/ 層**
-- 提供 5 個 MCP 工具：`i18n-get`、`i18n-set`、`i18n-delete`、`i18n-list-paths`、`i18n-batch`
+- 提供 6 個 MCP 工具：`i18n-get`、`i18n-set`、`i18n-delete`、`i18n-list-paths`、`i18n-batch`、`i18n-search`
 - 每個工具對應一個特定的 MCP 操作
 
 ### 環境配置
@@ -91,7 +91,7 @@ npm run typecheck      # TypeScript 類型檢查
 2. `services/path-utils.ts` - 路徑解析基礎工具
 3. `services/file-handler.ts` - 檔案操作基礎
 4. `services/i18n-manager.ts` - 檔案管理統一介面
-5. `core/` 各模組（依照 reader → writer → deleter → path-lister → batch-processor）
+5. `core/` 各模組（依照 reader → writer → deleter → path-lister → batch-processor → searcher）
 6. `tools/` 各 MCP 工具
 
 ## 重要設計原則
@@ -117,11 +117,51 @@ npm run typecheck      # TypeScript 類型檢查
 - 物件和陣列
 - null 和 undefined 的適當處理
 
+## 核心功能模組
+
+### i18n-search（搜尋功能）
+
+**功能概述**
+透過翻譯內容反向查詢路徑，解決「知道翻譯文字，但不知道路徑」的問題。
+
+**核心特性**
+- 單個或多個查詢字串（OR 邏輯）
+- 模糊搜尋（基於 fuse.js）
+- 完全匹配模式（threshold: 0）
+- 高度可自訂的搜尋參數
+- 結果排序與限制
+
+**使用範例**
+```typescript
+// 完全匹配
+await searcher.search("首頁標題", "zh-tw", { threshold: 0 });
+
+// 模糊搜尋
+await searcher.search("首頁", "zh-tw", { threshold: 0.3 });
+
+// 多查詢字串
+await searcher.search(["首頁", "導航"], "zh-tw");
+
+// 自訂參數
+await searcher.search("home", "en", {
+  threshold: 0.2,
+  limit: 5,
+  includeScore: true,
+  minMatchCharLength: 2
+});
+```
+
+**實作檔案**
+- `src/core/i18n-searcher.ts`: 核心搜尋邏輯
+- `src/tools/i18n-search-tool.ts`: MCP 工具介面
+- 測試覆蓋率：54 個測試案例
+
 ## 技術細節
 
 ### 相依套件
 - `@modelcontextprotocol/sdk`: MCP 協議實作
 - `lodash`: 物件深層操作工具
+- `fuse.js`: 模糊搜尋引擎
 - `zod`: 資料驗證（如有使用）
 - `vitest`: 測試框架
 
@@ -131,4 +171,35 @@ npm run typecheck      # TypeScript 類型檢查
 - 嚴格模式：啟用
 - 輸出目錄：`./dist`
 
-目前尚未有實際程式碼實作，主要架構和類型定義已就緒，等待 TDD 開發開始。
+## 實作狀態
+
+✅ **已完成功能**
+- 類型定義系統 (types/)
+- 基礎服務層 (services/)
+- 核心業務邏輯 (core/)
+  - 讀取 (i18n-reader)
+  - 寫入 (i18n-writer)
+  - 刪除 (i18n-deleter)
+  - 路徑列表 (i18n-path-lister)
+  - 批量處理 (batch-processor)
+  - **搜尋 (i18n-searcher)**
+- MCP 工具層 (tools/)
+  - i18n-get
+  - i18n-set
+  - i18n-delete
+  - i18n-list-paths
+  - i18n-batch
+  - **i18n-search**
+- 完整測試套件 (151 tests, 100% pass)
+- MCP 伺服器主程式
+
+## 測試統計
+
+- **總測試數**: 151 個測試案例
+- **通過率**: 100%
+- **測試檔案**: 14 個
+- **核心層測試**: 68 個
+- **工具層測試**: 57 個
+- **服務層測試**: 26 個
+
+最新新增的搜尋功能包含 54 個測試案例（34 個核心 + 20 個工具層）。

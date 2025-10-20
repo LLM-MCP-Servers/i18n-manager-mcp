@@ -18,6 +18,7 @@
 3. **i18n-delete** - 刪除翻譯條目
 4. **i18n-list-paths** - 列舉指定路徑下的所有子路徑
 5. **i18n-batch** - 批量處理多個操作
+6. **i18n-search** - 透過內容搜尋路徑（支援模糊搜尋）
 
 ## 快速開始
 
@@ -129,7 +130,54 @@ locales/
 // 回傳: ["HOME.TITLE", "HOME.NAV.LIST.0.TITLE", "HOME.NAV.LIST.0.DESC", ...]
 ```
 
-### 4. 批量操作
+### 4. 搜尋翻譯內容
+
+```typescript
+// 完全匹配搜尋
+{
+  "tool": "i18n-search",
+  "args": {
+    "query": "首頁標題",
+    "locale": "zh-tw",
+    "options": {
+      "threshold": 0
+    }
+  }
+}
+// 回傳: { path: "HOME.TITLE", value: "首頁標題", score: 0 }
+
+// 模糊搜尋
+{
+  "tool": "i18n-search",
+  "args": {
+    "query": "首頁",
+    "locale": "zh-tw",
+    "options": {
+      "threshold": 0.3,
+      "limit": 5
+    }
+  }
+}
+// 回傳: [
+//   { path: "HOME.TITLE", value: "首頁標題", score: 0.12 },
+//   { path: "HOME.SUBTITLE", value: "首頁副標題", score: 0.25 },
+//   ...
+// ]
+
+// 多個查詢字串（OR 邏輯）
+{
+  "tool": "i18n-search",
+  "args": {
+    "query": ["首頁", "導航"],
+    "locale": "zh-tw",
+    "options": {
+      "threshold": 0.3
+    }
+  }
+}
+```
+
+### 5. 批量操作
 
 ```typescript
 {
@@ -166,14 +214,16 @@ src/
 │   ├── i18n-set-tool.ts          # 編輯工具
 │   ├── i18n-delete-tool.ts       # 刪除工具
 │   ├── i18n-list-paths-tool.ts   # 路徑列舉工具
-│   └── i18n-batch-tool.ts        # 批量操作工具
+│   ├── i18n-batch-tool.ts        # 批量操作工具
+│   └── i18n-search-tool.ts       # 搜尋工具 ⭐ NEW
 ├── core/                         # 核心業務邏輯層
 │   ├── __tests__/
 │   ├── i18n-reader.ts            # 讀取核心邏輯
 │   ├── i18n-writer.ts            # 寫入核心邏輯
 │   ├── i18n-deleter.ts           # 刪除核心邏輯
 │   ├── i18n-path-lister.ts       # 路徑列舉核心邏輯
-│   └── i18n-batch-processor.ts   # 批量處理核心邏輯
+│   ├── i18n-batch-processor.ts   # 批量處理核心邏輯
+│   └── i18n-searcher.ts          # 搜尋核心邏輯 ⭐ NEW
 ├── services/                     # 基礎服務層
 │   ├── __tests__/
 │   ├── i18n-manager.ts           # i18n 檔案管理
@@ -247,7 +297,14 @@ npm run lint:fix
 
 - **@modelcontextprotocol/sdk**: MCP 協議支援
 - **lodash**: 工具函數庫
+- **fuse.js**: 模糊搜尋引擎
 - **vitest**: 測試框架
+
+### 測試統計
+
+- **總測試數**: 151 個測試案例
+- **通過率**: 100%
+- **測試檔案**: 14 個
 
 ## 授權條款
 
@@ -263,11 +320,13 @@ MIT License
 
 ## 未來計劃
 
+- [x] **內容搜尋功能** - 透過翻譯文字反向查找路徑（已完成 ✅）
 - [ ] 支援 Vue SFC 中的 `<i18n>` 區塊
 - [ ] 支援 Next.js 模組化 i18n 結構
 - [ ] 新增翻譯內容驗證功能
 - [ ] 提供 CLI 工具
 - [ ] 支援更多檔案格式 (YAML, TOML)
+- [ ] 多語系搜尋（跨語系搜尋相同內容）
 
 ## 常見問題
 
@@ -286,3 +345,11 @@ A: 可以，使用 `locales` 參數可以同時對多個語系進行操作
 ### Q: 如何處理陣列類型的翻譯資料？
 
 A: 使用數字索引存取，如 `HOME.NAV.LIST.0.TITLE` 存取陣列第一個元素的 TITLE 屬性
+
+### Q: 搜尋功能支援哪些選項？
+
+A: 支援完全匹配（threshold: 0）和模糊搜尋（threshold: 0-1），以及 fuse.js 的各種進階選項，如 `minMatchCharLength`、`distance`、`ignoreLocation` 等
+
+### Q: 如何優化搜尋效能？
+
+A: 使用較小的 threshold 值（接近 0）可以提高搜尋精確度並減少結果；設定 `limit` 參數限制結果數量

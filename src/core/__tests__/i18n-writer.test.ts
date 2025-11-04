@@ -114,8 +114,9 @@ describe('I18nWriter', () => {
       const result = await writer.setMultiLocale('HOME.SUBTITLE', '副標題', ['zh-tw', 'en']);
 
       expect(result.success).toBe(true);
-      expect(result.results['zh-tw'].success).toBe(true);
-      expect(result.results['en'].success).toBe(true);
+      // 精簡格式：成功直接回傳值
+      expect(result.results['zh-tw']).toBe('副標題');
+      expect(result.results['en']).toBe('副標題');
 
       // 驗證兩個檔案都被更新
       const zhData = await manager.readLocaleFile('zh-tw');

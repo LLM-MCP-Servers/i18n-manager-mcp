@@ -80,9 +80,10 @@ describe('I18nReader', () => {
       const result = await reader.getMultiLocale('HOME.TITLE', ['zh-tw', 'en']);
 
       expect(result.success).toBe(true);
+      // 精簡格式：成功直接回傳值
       expect(result.results).toEqual({
-        'zh-tw': { success: true, data: '首頁', path: 'HOME.TITLE', locale: 'zh-tw' },
-        en: { success: true, data: 'Home', path: 'HOME.TITLE', locale: 'en' },
+        'zh-tw': '首頁',
+        en: 'Home',
       });
     });
 
@@ -90,8 +91,10 @@ describe('I18nReader', () => {
       const result = await reader.getMultiLocale('HOME.TITLE', ['zh-tw', 'fr']);
 
       expect(result.success).toBe(false);
-      expect(result.results['zh-tw'].success).toBe(true);
-      expect(result.results['fr'].success).toBe(false);
+      // 精簡格式：成功回傳值，失敗回傳 { error: string }
+      expect(result.results['zh-tw']).toBe('首頁');
+      expect(result.results['fr']).toHaveProperty('error');
+      expect(result.results['fr']).toMatchObject({ error: expect.any(String) });
     });
   });
 });

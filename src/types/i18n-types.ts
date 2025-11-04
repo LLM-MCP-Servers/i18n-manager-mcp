@@ -17,10 +17,10 @@ export interface I18nOperationResult<T = I18nValue> {
   locale?: Locale;
 }
 
-// 多語系操作結果
+// 多語系操作結果（精簡格式：成功只回傳 {locale: value}，失敗包含錯誤）
 export interface MultiLocaleOperationResult<T = I18nValue> {
   success: boolean;
-  results: Record<Locale, I18nOperationResult<T>>;
+  results: Record<Locale, T | { error: string }>;
   error?: string;
 }
 
@@ -39,12 +39,12 @@ export interface BatchOperation {
   locale?: LocaleInput; // 可選的語系，優先於全域語系
 }
 
+// 批量操作的精簡結果項目：成功回傳資料，失敗回傳錯誤物件
+export type BatchOperationItem = I18nValue | { error: string };
+
 export interface BatchOperationResult {
   success: boolean;
-  results: Array<{
-    operation: BatchOperation;
-    result: I18nOperationResult;
-  }>;
+  results: BatchOperationItem[];
   error?: string;
 }
 
@@ -103,12 +103,11 @@ export interface SearchResultItem {
   matches?: any[]; // 匹配細節
 }
 
+// 精簡格式：移除 locale 和 query（LLM 已知）
 export interface SearchResponse {
   success: boolean;
   results: SearchResultItem[];
   total: number; // 總匹配數
-  locale: Locale;
-  query: string | string[];
   error?: string;
 }
 

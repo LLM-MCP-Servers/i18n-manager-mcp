@@ -408,24 +408,6 @@ describe('I18nSearcher', () => {
       expect(result.success).toBe(true);
     });
 
-    test('應該保留 query 在回應中', async () => {
-      const query = '首頁標題';
-      const result = await searcher.search(query, 'zh-tw');
-
-      expect(result.query).toBe(query);
-    });
-
-    test('應該保留多個 query 在回應中', async () => {
-      const query = ['首頁', '關於'];
-      const result = await searcher.search(query, 'zh-tw');
-
-      expect(result.query).toEqual(query);
-    });
-
-    test('應該保留 locale 在回應中', async () => {
-      const result = await searcher.search('test', 'zh-tw');
-
-      expect(result.locale).toBe('zh-tw');
-    });
+    // 精簡格式已移除 query 和 locale（LLM 已知這些資訊）
   });
 });

@@ -4,7 +4,8 @@ import { normalizeLocales } from '../utils/locale-normalizer.js';
 
 export const i18nDeleteTool: I18nMCPTool<DeleteToolArgs> = {
   name: 'i18n-delete',
-  description: 'Delete translation content from i18n files using dot-notation paths',
+  description:
+    'Delete translation content from i18n files using dot-notation paths. Returns true on success for single locale, or {success, results: {locale: true}} for multiple locales.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -73,15 +74,29 @@ export const i18nDeleteTool: I18nMCPTool<DeleteToolArgs> = {
       }
 
       const result = await deleter.delete(path, locale);
-      return {
-        isError: false,
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
-      };
+
+      // 精簡格式：成功回傳 true，失敗回傳錯誤
+      if (result.success) {
+        return {
+          isError: false,
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(true, null, 2),
+            },
+          ],
+        };
+      } else {
+        return {
+          isError: false,
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ error: result.error || 'Unknown error' }, null, 2),
+            },
+          ],
+        };
+      }
     } catch (error) {
       return {
         isError: true,

@@ -35,9 +35,8 @@ describe('i18nSetTool', () => {
     if (!result.isError) {
       expect(result.content[0].type).toBe('text');
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(true);
-      expect(data.path).toBe('HOME.NEW_FIELD');
-      expect(data.locale).toBe('zh-tw');
+      // 精簡格式：set 成功回傳設定的值
+      expect(data).toBe('新欄位');
     }
 
     // 驗證實際檔案內容
@@ -59,9 +58,10 @@ describe('i18nSetTool', () => {
     if (!result.isError) {
       expect(result.content[0].type).toBe('text');
       const data = JSON.parse(result.content[0].text);
+      // 精簡格式：多語系操作回傳設定的值
       expect(data.success).toBe(true);
-      expect(data.results['zh-tw'].success).toBe(true);
-      expect(data.results['en'].success).toBe(true);
+      expect(data.results['zh-tw']).toBe('新欄位');
+      expect(data.results['en']).toBe('新欄位');
     }
 
     // 驗證實際檔案內容
@@ -85,7 +85,8 @@ describe('i18nSetTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(true);
+      // 精簡格式：set 成功回傳設定的值
+      expect(data).toEqual(objectValue);
     }
 
     // 驗證實際檔案內容
@@ -120,7 +121,8 @@ describe('i18nSetTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(false);
+      // 精簡格式：失敗回傳 { error: string }
+      expect(data).toHaveProperty('error');
       expect(data.error).toContain('Invalid path');
     }
   });

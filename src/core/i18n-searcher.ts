@@ -47,8 +47,6 @@ export class I18nSearcher {
           success: false,
           results: [],
           total: 0,
-          locale,
-          query,
           error: validationError,
         };
       }
@@ -60,8 +58,6 @@ export class I18nSearcher {
           success: false,
           results: [],
           total: 0,
-          locale,
-          query,
           error: `Locale file not found: ${locale}`,
         };
       }
@@ -102,16 +98,12 @@ export class I18nSearcher {
         success: true,
         results,
         total: mergedResults.length,
-        locale,
-        query,
       };
     } catch (error) {
       return {
         success: false,
         results: [],
         total: 0,
-        locale,
-        query,
         error: error instanceof Error ? error.message : 'Unknown error',
       };
     }

@@ -3,7 +3,8 @@ import type { ListPathsToolArgs, I18nMCPTool } from '../types/i18n-types';
 
 export const i18nListPathsTool: I18nMCPTool<ListPathsToolArgs> = {
   name: 'i18n-list-paths',
-  description: 'List all available translation paths under a base path in i18n files',
+  description:
+    'List all available translation paths under a base path in i18n files. Returns {success, paths: [path1, path2, ...]}.',
   inputSchema: {
     type: 'object',
     properties: {

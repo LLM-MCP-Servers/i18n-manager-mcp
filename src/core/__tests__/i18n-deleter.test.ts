@@ -97,8 +97,9 @@ describe('I18nDeleter', () => {
       const result = await deleter.deleteMultiLocale('HOME.SUBTITLE', ['zh-tw', 'en']);
 
       expect(result.success).toBe(true);
-      expect(result.results['zh-tw'].success).toBe(true);
-      expect(result.results['en'].success).toBe(true);
+      // 精簡格式：成功回傳 true
+      expect(result.results['zh-tw']).toBe(true);
+      expect(result.results['en']).toBe(true);
 
       // 驗證兩個檔案都被更新
       const zhData = await manager.readLocaleFile('zh-tw');

@@ -216,7 +216,8 @@ describe('i18nSearchTool', () => {
       expect(result.isError).toBe(false);
       if (!result.isError) {
         const data = JSON.parse(result.content[0].text);
-        expect(data.success).toBe(false);
+        // 精簡格式：失敗回傳 { error: string }
+        expect(data).toHaveProperty('error');
         expect(data.error).toContain('not found');
       }
     });
@@ -234,7 +235,8 @@ describe('i18nSearchTool', () => {
       expect(result.isError).toBe(false);
       if (!result.isError) {
         const data = JSON.parse(result.content[0].text);
-        expect(data.success).toBe(false);
+        // 精簡格式：失敗回傳 { error: string }
+        expect(data).toHaveProperty('error');
         expect(data.error).toContain('Threshold');
       }
     });
@@ -252,7 +254,8 @@ describe('i18nSearchTool', () => {
       expect(result.isError).toBe(false);
       if (!result.isError) {
         const data = JSON.parse(result.content[0].text);
-        expect(data.success).toBe(false);
+        // 精簡格式：失敗回傳 { error: string }
+        expect(data).toHaveProperty('error');
         expect(data.error).toContain('Limit');
       }
     });
@@ -310,7 +313,7 @@ describe('i18nSearchTool', () => {
       }
     });
 
-    test('應該包含 locale 欄位', async () => {
+    test('不應該包含 locale 欄位（精簡格式）', async () => {
       const result = await i18nSearchTool.handler(
         {
           query: '首頁',
@@ -322,15 +325,15 @@ describe('i18nSearchTool', () => {
       expect(result.isError).toBe(false);
       if (!result.isError) {
         const data = JSON.parse(result.content[0].text);
-        expect(data.locale).toBe('zh-tw');
+        // 精簡格式：移除 locale 欄位（LLM 已知）
+        expect(data.locale).toBeUndefined();
       }
     });
 
-    test('應該包含 query 欄位', async () => {
-      const query = '首頁標題';
+    test('不應該包含 query 欄位（精簡格式）', async () => {
       const result = await i18nSearchTool.handler(
         {
-          query,
+          query: '首頁標題',
           locale: 'zh-tw',
         },
         manager,
@@ -339,7 +342,8 @@ describe('i18nSearchTool', () => {
       expect(result.isError).toBe(false);
       if (!result.isError) {
         const data = JSON.parse(result.content[0].text);
-        expect(data.query).toBe(query);
+        // 精簡格式：移除 query 欄位（LLM 已知）
+        expect(data.query).toBeUndefined();
       }
     });
   });

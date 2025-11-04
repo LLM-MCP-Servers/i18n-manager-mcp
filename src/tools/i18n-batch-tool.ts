@@ -1,6 +1,6 @@
 import type {
-  BatchOperation,
   BatchToolArgs,
+  BatchOperationItem,
   I18nMCPTool,
   I18nToolResponse,
 } from '../types/i18n-types';
@@ -8,7 +8,8 @@ import { normalizeLocales } from '../utils/locale-normalizer.js';
 
 export const i18nBatchTool: I18nMCPTool<BatchToolArgs> = {
   name: 'i18n-batch',
-  description: 'Perform multiple translation operations in a single batch',
+  description:
+    'Perform multiple translation operations in a single batch. Returns {success, results: [value1, value2, ...]} where each result is the operation result value or {error} object.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -83,30 +84,24 @@ export const i18nBatchTool: I18nMCPTool<BatchToolArgs> = {
       const { i18nSetTool } = await import('./i18n-set-tool.js');
       const { i18nDeleteTool } = await import('./i18n-delete-tool.js');
 
-      const results: Array<{
-        operation: BatchOperation;
-        result: {
-          success: boolean;
-          data?: any;
-          error?: string;
-        };
-      }> = [];
+      // 精簡格式：只回傳索引對應的結果值或錯誤
+      const results: BatchOperationItem[] = [];
       let allSuccessful = true;
 
       for (const operation of operations) {
         // 決定使用的 locale：操作級別 > 全域級別
         let operationLocale = operation.locale || globalLocale;
-        if (operationLocale && !Array.isArray(operationLocale) && typeof operationLocale === 'string') {
+        if (
+          operationLocale &&
+          !Array.isArray(operationLocale) &&
+          typeof operationLocale === 'string'
+        ) {
           operationLocale = normalizeLocales(operationLocale);
         }
 
         if (!operationLocale) {
           results.push({
-            operation,
-            result: {
-              success: false,
-              error: 'No locale specified for operation and no global locale provided',
-            },
+            error: 'No locale specified for operation and no global locale provided',
           });
           allSuccessful = false;
           continue;
@@ -158,15 +153,11 @@ export const i18nBatchTool: I18nMCPTool<BatchToolArgs> = {
               };
           }
 
-          // 轉換 tool 結果為統一的格式
+          // 轉換 tool 結果為精簡格式
           if (toolResult.isError) {
             allSuccessful = false;
             results.push({
-              operation,
-              result: {
-                success: false,
-                error: toolResult.content,
-              },
+              error: toolResult.content,
             });
           } else {
             // 解析 tool 的回傳結果
@@ -177,7 +168,7 @@ export const i18nBatchTool: I18nMCPTool<BatchToolArgs> = {
             if (toolResult.content && toolResult.content.length > 0) {
               try {
                 const parsedData = JSON.parse(toolResult.content[0].text);
-                
+
                 // 檢查解析後的數據是否表示失敗
                 if (parsedData.success === false) {
                   isOperationSuccessful = false;
@@ -193,27 +184,19 @@ export const i18nBatchTool: I18nMCPTool<BatchToolArgs> = {
               }
             }
 
-            results.push({
-              operation,
-              result: isOperationSuccessful
-                ? {
-                    success: true,
-                    data: resultData,
-                  }
-                : {
-                    success: false,
-                    error: errorMessage,
-                  },
-            });
+            // 精簡格式：成功只回傳資料，失敗回傳錯誤
+            if (isOperationSuccessful) {
+              results.push(resultData);
+            } else {
+              results.push({
+                error: errorMessage,
+              });
+            }
           }
         } catch (error) {
           allSuccessful = false;
           results.push({
-            operation,
-            result: {
-              success: false,
-              error: error instanceof Error ? error.message : 'Unknown error',
-            },
+            error: error instanceof Error ? error.message : 'Unknown error',
           });
         }
       }

@@ -63,13 +63,17 @@ export class I18nReader {
   }
 
   async getMultiLocale(path: I18nPath, locales: Locale[]): Promise<MultiLocaleOperationResult> {
-    const results: Record<Locale, I18nOperationResult> = {};
+    const results: Record<Locale, I18nValue | { error: string }> = {};
     let hasError = false;
 
     for (const locale of locales) {
       const result = await this.get(path, locale);
-      results[locale] = result;
-      if (!result.success) {
+      if (result.success && result.data !== undefined) {
+        // 成功：只回傳資料值
+        results[locale] = result.data;
+      } else {
+        // 失敗：回傳錯誤物件
+        results[locale] = { error: result.error || 'Unknown error' };
         hasError = true;
       }
     }

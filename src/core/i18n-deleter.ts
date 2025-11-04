@@ -6,6 +6,7 @@ import type {
   MultiLocaleOperationResult,
   I18nPath,
   Locale,
+  I18nValue,
 } from '../types/i18n-types';
 
 export class I18nDeleter {
@@ -71,13 +72,17 @@ export class I18nDeleter {
   }
 
   async deleteMultiLocale(path: I18nPath, locales: Locale[]): Promise<MultiLocaleOperationResult> {
-    const results: Record<Locale, I18nOperationResult> = {};
+    const results: Record<Locale, I18nValue | { error: string }> = {};
     let hasError = false;
 
     for (const locale of locales) {
       const result = await this.delete(path, locale);
-      results[locale] = result;
-      if (!result.success) {
+      if (result.success) {
+        // 成功：回傳 true 表示已刪除
+        results[locale] = true;
+      } else {
+        // 失敗：回傳錯誤物件
+        results[locale] = { error: result.error || 'Unknown error' };
         hasError = true;
       }
     }

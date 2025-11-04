@@ -4,7 +4,8 @@ import { normalizeLocales } from '../utils/locale-normalizer.js';
 
 export const i18nSetTool: I18nMCPTool<SetToolArgs> = {
   name: 'i18n-set',
-  description: 'Set translation content in i18n files using dot-notation paths',
+  description:
+    'Set translation content in i18n files using dot-notation paths. Returns the set value for single locale, or {success, results: {locale: value}} for multiple locales.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -97,15 +98,29 @@ export const i18nSetTool: I18nMCPTool<SetToolArgs> = {
       }
 
       const result = await writer.set(path, processedValue, locale);
-      return {
-        isError: false,
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify(result, null, 2),
-          },
-        ],
-      };
+
+      // 精簡格式：成功只回傳資料值，失敗回傳錯誤
+      if (result.success && result.data !== undefined) {
+        return {
+          isError: false,
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(result.data, null, 2),
+            },
+          ],
+        };
+      } else {
+        return {
+          isError: false,
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ error: result.error || 'Unknown error' }, null, 2),
+            },
+          ],
+        };
+      }
     } catch (error) {
       return {
         isError: true,

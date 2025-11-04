@@ -4,7 +4,7 @@ import type { SearchToolArgs, I18nMCPTool } from '../types/i18n-types';
 export const i18nSearchTool: I18nMCPTool<SearchToolArgs> = {
   name: 'i18n-search',
   description:
-    'Search translation content by text and return matching paths with fuzzy search support',
+    'Search translation content by text and return matching paths with fuzzy search support. Returns {success, results: [{path, value, score?}], total}.',
   inputSchema: {
     type: 'object',
     properties: {

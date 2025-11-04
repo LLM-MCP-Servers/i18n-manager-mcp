@@ -34,9 +34,8 @@ describe('i18nDeleteTool', () => {
     if (!result.isError) {
       expect(result.content[0].type).toBe('text');
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(true);
-      expect(data.path).toBe('HOME.SUBTITLE');
-      expect(data.locale).toBe('zh-tw');
+      // 精簡格式：delete 成功回傳 true
+      expect(data).toBe(true);
     }
 
     // 驗證實際檔案內容
@@ -54,15 +53,14 @@ describe('i18nDeleteTool', () => {
       manager,
     );
 
-    console.log('🚀 ~ i18n-delete-tool.test.ts:52 ~ result:', result);
-
     expect(result.isError).toBe(false);
     if (!result.isError) {
       expect(result.content[0].type).toBe('text');
       const data = JSON.parse(result.content[0].text);
+      // 精簡格式：多語系操作
       expect(data.success).toBe(true);
-      expect(data.results['zh-tw'].success).toBe(true);
-      expect(data.results['en'].success).toBe(true);
+      expect(data.results['zh-tw']).toBe(true);
+      expect(data.results['en']).toBe(true);
     }
 
     // 驗證實際檔案內容
@@ -84,7 +82,8 @@ describe('i18nDeleteTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(true);
+      // 精簡格式：delete 成功回傳 true
+      expect(data).toBe(true);
     }
 
     // 驗證實際檔案內容
@@ -105,7 +104,8 @@ describe('i18nDeleteTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(true);
+      // 精簡格式：delete 成功回傳 true
+      expect(data).toBe(true);
     }
 
     // 驗證實際檔案內容 (lodash unset 會將陣列項目設為 null)
@@ -139,7 +139,8 @@ describe('i18nDeleteTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(false);
+      // 精簡格式：失敗回傳 { error: string }
+      expect(data).toHaveProperty('error');
       expect(data.error).toContain('not found');
     }
   });
@@ -156,7 +157,8 @@ describe('i18nDeleteTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(false);
+      // 精簡格式：失敗回傳 { error: string }
+      expect(data).toHaveProperty('error');
       expect(data.error).toContain('not found');
     }
   });

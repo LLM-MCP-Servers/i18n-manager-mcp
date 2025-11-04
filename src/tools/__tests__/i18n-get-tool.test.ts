@@ -34,10 +34,8 @@ describe('i18nGetTool', () => {
     if (!result.isError) {
       expect(result.content[0].type).toBe('text');
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(true);
-      expect(data.data).toBe('首頁');
-      expect(data.path).toBe('HOME.TITLE');
-      expect(data.locale).toBe('zh-tw');
+      // 精簡格式：直接回傳值
+      expect(data).toBe('首頁');
     }
   });
 
@@ -54,9 +52,10 @@ describe('i18nGetTool', () => {
     if (!result.isError) {
       expect(result.content[0].type).toBe('text');
       const data = JSON.parse(result.content[0].text);
+      // 精簡格式：{locale: value}
       expect(data.success).toBe(true);
-      expect(data.results['zh-tw'].data).toBe('首頁');
-      expect(data.results['en'].data).toBe('Home');
+      expect(data.results['zh-tw']).toBe('首頁');
+      expect(data.results['en']).toBe('Home');
     }
   });
 
@@ -85,7 +84,8 @@ describe('i18nGetTool', () => {
     expect(result.isError).toBe(false);
     if (!result.isError) {
       const data = JSON.parse(result.content[0].text);
-      expect(data.success).toBe(false);
+      // 精簡格式：失敗回傳 { error: string }
+      expect(data).toHaveProperty('error');
       expect(data.error).toContain('not found');
     }
   });
